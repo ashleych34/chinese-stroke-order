@@ -3,60 +3,22 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Chinese Stroke Order Playground</title>
+  <title>小小漢字家 | Chinese Character Lab</title>
   <style>
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; padding: 20px; }
-    #target { width: 420px; height: 420px; border: 1px solid #ddd; display: grid; place-items: center; }
-    .search-container { margin-bottom: 20px; display: flex; gap: 10px; align-items: center; }
-    #searchInput { padding: 8px 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; min-width: 300px; }
-    #searchButton { padding: 8px 16px; font-size: 16px; background: #1e5cff; color: white; border: none; border-radius: 4px; cursor: pointer; }
-    #searchButton:hover { background: #1548cc; }
-    .error-message { color: #d11; font-size: 14px; margin-top: 5px; }
-    .navigation-container { margin-top: 20px; display: flex; gap: 10px; align-items: center; justify-content: center; max-width: 420px; }
-    .nav-button { padding: 8px 16px; font-size: 16px; background: #1e5cff; color: white; border: none; border-radius: 4px; cursor: pointer; }
-    .nav-button:hover:not(:disabled) { background: #1548cc; }
-    .nav-button:disabled { background: #ccc; cursor: not-allowed; }
-    .char-indicator { font-size: 14px; color: #666; min-width: 100px; text-align: center; }
-  
-    .search-container { flex-wrap: wrap; }
-    #searchInput { min-width: 0; width: min(300px, 85vw); }
-    .study-row { display: flex; align-items: center; width: min(100%, 540px); border: 1px solid #ddd; }
-    .study-row #target { border: 0; width: min(420px, 78vw) !important; height: auto !important; aspect-ratio: 1; flex: 1; min-width: 0; }
-    #zhuyinPanel { width: 18%; flex-shrink: 0; display: flex; justify-content: center; align-items: center; }
-    #zhuyinPanel[hidden] { display: none; }
-    #zhuyinStack { position: relative; display: flex; flex-direction: column; align-items: center; font-family: "Bopomofo", "PingFang TC", "Microsoft JhengHei", sans-serif; font-size: clamp(22px, 6vw, 45px); line-height: 1.12; }
-    .zh-tone { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); font-size: .65em; }
-    .zh-neutral { position: absolute; bottom: 100%; font-size: .75em; }
-    .zh-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
-    #fontPreview { font-family: 'BpmfZihiKaiStd-Regular', serif; font-size: 100px; line-height: 1.4; }
-    #fontPreview[hidden] { display: none; }
-    @media print { .search-container, .navigation-container, .zh-controls, h2, #errorMessage, #fontPreview { display: none !important; } .study-row { break-inside: avoid; } }
+:root{color-scheme:light;--ink:#193d39;--muted:#607672;--green:#187a68;--paper:#fff;--line:#dce8e2;--mint:#e8f5ed;--sun:#ffdc83}*{box-sizing:border-box}body{margin:0;padding:0;background:#f3f7f1;color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.5}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.45}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ca8b18;outline-offset:3px}.shell{max-width:1100px;margin:auto;padding:24px 24px 40px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}.logo{display:grid;place-items:center;width:44px;height:44px;background:var(--green);color:white;border-radius:14px;font-size:26px}.brand small{display:block;font-size:11px;letter-spacing:.12em;color:var(--muted)}.hero{margin:28px 0 20px;display:flex;justify-content:space-between;align-items:center;gap:20px}.hero h1{font-size:clamp(28px,4vw,43px);letter-spacing:-.035em;line-height:1.15;margin:0 0 8px}.hero p{color:var(--muted);margin:0}.hero-art{flex:none;width:100px;height:100px;display:grid;place-items:center;background:var(--sun);border-radius:30px;transform:rotate(7deg);font-size:50px;font-weight:800}.search-card,.practice-card,.settings-card{background:white;border:1px solid var(--line);border-radius:22px;box-shadow:0 5px 18px #1a453a08}.search-card{padding:22px;margin-bottom:18px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--green);text-transform:uppercase}.search-container{display:flex;gap:10px;margin-top:10px}#searchInput{min-width:0;flex:1;border:1px solid #bacfc5;border-radius:12px;padding:13px 15px;font-size:18px;background:#f9fbf8}#searchButton,.nav-button{border:0;border-radius:12px;padding:12px 20px;background:var(--green);color:white;font-weight:750;min-height:46px}#searchButton:hover,.nav-button:hover:not(:disabled){background:#115c4f}.examples{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:13px;color:var(--muted);font-size:13px}.example,.chip{background:var(--mint);color:var(--ink);border:1px solid transparent;border-radius:10px;padding:7px 12px;font-weight:650}.example:hover,.chip:hover{border-color:var(--green)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}.practice-card{padding:24px;min-width:0}.card-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.card-head h2,.settings-card h2{margin:3px 0;font-size:21px}.count{font-size:13px;color:var(--green);background:var(--mint);padding:6px 10px;border-radius:99px;white-space:nowrap}.progress-track{height:7px;background:#e7eee9;border-radius:99px;overflow:hidden;margin:14px 0}.progress-track span{display:block;height:100%;background:#42a88b;border-radius:99px;transition:width .2s}.character-list{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.chip{font-size:22px;min-width:44px;padding:4px 10px}.chip[aria-current=true]{background:var(--green);color:white}.study-row{display:flex;align-items:center;width:min(100%,520px);margin:18px auto;border:2px solid #bcd5c6;border-radius:17px;overflow:hidden;background:#fffefa}.study-row #target{width:auto!important;height:auto!important;aspect-ratio:1;flex:1;min-width:0;background:linear-gradient(to right,transparent calc(50% - .5px),#d9e5d9 50%,transparent calc(50% + .5px)),linear-gradient(to bottom,transparent calc(50% - .5px),#d9e5d9 50%,transparent calc(50% + .5px))}#zhuyinPanel{width:19%;flex-shrink:0;display:flex;justify-content:center;align-items:center;align-self:stretch;background:#eef7ed;border-left:1px dashed #bdd5c6}#zhuyinPanel[hidden],#fontPreview[hidden]{display:none}#zhuyinStack{position:relative;display:flex;flex-direction:column;align-items:center;font-family:"Bopomofo","PingFang TC","Microsoft JhengHei",sans-serif;font-size:clamp(22px,5vw,43px);line-height:1.12;transform:translateX(-.15em)}.zh-tone{position:absolute;left:100%;top:50%;transform:translateY(-50%);font-size:.65em}.zh-neutral{position:absolute;bottom:100%;font-size:.75em}.navigation-container{display:flex;justify-content:space-between;align-items:center;gap:8px}.char-indicator{font-size:13px;color:var(--muted);text-align:center}.settings-card{padding:20px}.settings-card h2{margin-bottom:16px}.zh-controls{display:grid;gap:14px}.field{display:grid;gap:6px;font-size:14px;font-weight:650}.field select,.field input{width:100%;min-width:0;border:1px solid #cbdad1;padding:10px;border-radius:10px;background:#fff;color:var(--ink)}.check{display:flex;align-items:center;gap:9px;font-size:14px}.check input{width:19px;height:19px;accent-color:var(--green)}.secondary{background:white;color:var(--green);border:1px solid #bcd5c6;border-radius:11px;padding:10px;font-weight:700;min-height:44px}.tip{margin-top:18px;background:#fff4d4;border-radius:14px;padding:14px;font-size:13px;color:#624b1e}.tip strong{display:block;margin-bottom:4px}.error-message{color:#a32424;font-size:14px;margin-top:8px}.error-message:empty{display:none}#fontPreview{font-family:'BpmfZihiKaiStd-Regular',serif;font-size:100px;line-height:1.4;text-align:center}.footer{color:var(--muted);font-size:12px;margin-top:20px;text-align:center}.legend{display:flex;justify-content:center;gap:16px;font-size:12px;color:var(--muted);margin:10px 0 18px}.legend b{color:#d11}.legend i{color:#1e5cff;font-style:normal}@media(max-width:760px){.layout{grid-template-columns:1fr}.shell{padding:16px}.practice-card,.search-card{padding:16px}.hero-art{width:65px;height:65px;font-size:33px;border-radius:18px}.hero{margin:22px 0}.nav-button{padding:10px 12px}.search-container{flex-wrap:wrap}#searchInput{flex-basis:180px}}@media print{body{background:white}.brand,.hero,.search-card,.settings-card,.navigation-container,.character-list,.progress-track,.footer,.legend,#fontPreview,.card-head{display:none!important}.shell,.practice-card{padding:0;box-shadow:none;border:0}.layout{display:block}.study-row{break-inside:avoid;max-width:520px;margin:0 auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 
-  </style>
+#englishResults{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}#englishResults[hidden]{display:none}.result-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin-top:12px}.word-result{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;background:#f9fbf8;border:1px solid #dce8e2;border-radius:14px;padding:14px;color:var(--ink)}.word-result:hover{border-color:var(--green);background:var(--mint)}.word-result strong{display:block;font-size:26px}.word-result small{display:block;color:var(--muted);overflow-wrap:anywhere}.word-result .reading{color:var(--green);font-size:15px}.result-status{color:var(--muted);font-size:14px}.dictionary-credit{font-size:11px;color:var(--muted);margin-top:12px}.dictionary-credit a{color:var(--green)}
+</style>
 <link rel="stylesheet" href="https://oikasu1.github.io/fonts/twfonts.css">
   <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js"></script>
 </head>
 <body>
-  <h2>Stroke Order Playground</h2>
-  <div class="search-container">
-    <input type="text" id="searchInput" placeholder="Enter Chinese characters (e.g., 我愛你)" aria-label="Chinese characters search" />
-    <button id="searchButton">Search</button>
-  </div>
-  <div id="errorMessage" class="error-message"></div>
-  <div class="zh-controls">
-    <label><input type="checkbox" id="showZhuyin" checked> Show Zhuyin</label>
-    <label>Reading <select id="zhuyinReading" aria-label="Choose pronunciation"></select></label>
-    <label>Override <input id="zhuyinOverride" size="10" placeholder="ㄅㄆㄇㄈ" aria-label="Manual Zhuyin"></label>
-    <label><input type="checkbox" id="showFontPreview"> Font preview</label>
-    <button type="button" id="printDiagram">Print</button>
-  </div>
-  <div class="study-row"><div id="target"></div><div id="zhuyinPanel"><div id="zhuyinStack" aria-live="polite"></div></div></div>
-  <div id="fontPreview" hidden></div>
-  <div class="navigation-container">
-    <button id="prevButton" class="nav-button" aria-label="Previous character">← Previous</button>
-    <span id="charIndicator" class="char-indicator" aria-live="polite" aria-atomic="true"></span>
-    <button id="nextButton" class="nav-button" aria-label="Next character">Next →</button>
-  </div>
+<main class="shell">
+<header class="brand"><span class="logo" aria-hidden="true">字</span><div>小小漢字家 <small>CHINESE CHARACTER LAB</small></div></header>
+<section class="hero"><div><h1>One character at a time.</h1><p>每天學一點中文！Explore strokes, sounds and new words.</p></div><div class="hero-art" aria-hidden="true">學</div></section>
+<section class="search-card"><label class="eyebrow" for="searchInput">01 · Search Chinese or English 中英文搜尋</label><div class="search-container"><input id="searchInput" type="text" placeholder="我愛你 or butterfly" aria-label="Chinese or English search"><button id="searchButton">Search →</button></div><div class="examples">Try these: <button type="button" class="example" data-word="butterfly">butterfly</button><button type="button" class="example" data-word="cello">cello</button> <button class="example" data-word="你好">你好</button><button class="example" data-word="我愛你">我愛你</button><button class="example" data-word="動物">動物</button><button class="example" data-word="學校">學校</button></div><section id="englishResults" hidden aria-label="Dictionary results"><div class="eyebrow">Chinese matches 中文搜尋結果</div><p id="dictionaryStatus" class="result-status" role="status"></p><div id="dictionaryMatches" class="result-list"></div><div class="dictionary-credit">Dictionary: <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener">CC-CEDICT</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Definitions may include adult or specialist terms. Not a curated children's dictionary.</div></section><div id="errorMessage" class="error-message" role="status"></div></section>
+<div class="layout"><section class="practice-card"><div class="card-head"><div><div class="eyebrow">02 · Explore 練習</div><h2>Stroke order 筆順</h2></div><span id="strokeCount" class="count">— strokes</span></div><div class="progress-track" role="progressbar" aria-label="Character position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="lessonProgress" style="width:0%"></span></div><div id="characterList" class="character-list" aria-label="Choose character"></div><div class="study-row"><div id="target"></div><div id="zhuyinPanel"><div id="zhuyinStack" aria-live="polite"></div></div></div><div id="fontPreview" hidden></div><div class="legend"><span><b>1 2 3</b> Stroke order</span><span><i>⇢</i> Writing direction</span></div><div class="navigation-container"><button id="prevButton" class="nav-button">← Previous</button><span id="charIndicator" class="char-indicator" aria-live="polite"></span><button id="nextButton" class="nav-button">Next →</button></div></section>
+<aside class="settings-card"><div class="eyebrow">03 · Make it yours</div><h2>Learning tools</h2><div class="zh-controls"><label class="check"><input type="checkbox" id="showZhuyin" checked> Show Zhuyin 注音</label><label class="field">Pronunciation 讀音<select id="zhuyinReading"></select></label><label class="field">Custom reading 自訂注音<input id="zhuyinOverride" placeholder="ㄅㄆㄇㄈ"></label><label class="check"><input type="checkbox" id="showFontPreview"> Textbook font preview</label><button class="secondary" id="printDiagram">Print character</button></div><div class="tip"><strong>小提示 · Little tip</strong>Follow the red numbers and blue arrows. Some characters have more than one reading!</div></aside></div><footer class="footer">Learn at your own pace · 慢慢學，天天進步<br>Automatic pronunciation may differ from Taiwan classroom standards.</footer></main>
 
   <script>
     // ----------------------------
@@ -377,6 +339,10 @@
 
 
       function updateNavigation() {
+        const percent=characters.length ? Math.round((currentIndex+1)/characters.length*100) : 0;
+        const bar=document.getElementById('lessonProgress');bar.style.width=percent+'%';bar.parentElement.setAttribute('aria-valuenow',String(percent));
+        const list=document.getElementById('characterList');list.replaceChildren();
+        characters.forEach((char,i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=char;b.setAttribute('aria-current',String(i===currentIndex));b.setAttribute('aria-label','Character '+(i+1)+': '+char);b.addEventListener('click',()=>{currentIndex=i;showCurrentCharacter();});list.append(b);});
         if (characters.length === 0) {
           prevButton.disabled = true;
           nextButton.disabled = true;
@@ -391,7 +357,7 @@
 
       async function displayCharacter(char) {
         try {
-          await renderStrokeDiagram(target, char, {
+          const result = await renderStrokeDiagram(target, char, {
             width: 420,
             height: 420,
             showOutline: true,
@@ -399,8 +365,10 @@
             showNumbers: true,
             showArrows: true,
           });
+          document.getElementById("strokeCount").textContent = result.data.strokes.length + " strokes";
           errorMessage.textContent = "";
         } catch (e) {
+          document.getElementById("strokeCount").textContent = "— strokes";
           console.warn(e);
           errorMessage.textContent = `Error: No stroke data found for "${char}". Please try a different character.`;
         }
@@ -419,9 +387,56 @@
       currentIndex = 0;
       await showCurrentCharacter();
 
+
+      const resultsBox=document.getElementById('englishResults');
+      const dictionaryStatus=document.getElementById('dictionaryStatus');
+      const dictionaryMatches=document.getElementById('dictionaryMatches');
+      let dictionaryPromise, searchVersion=0;
+      const normalizeEnglish=v=>v.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      function loadDictionary(){
+        if(!dictionaryPromise) dictionaryPromise=fetch('./dictionary.json').then(r=>{if(!r.ok)throw new Error('Dictionary unavailable');return r.json();}).catch(e=>{dictionaryPromise=null;throw e;});
+        return dictionaryPromise;
+      }
+      async function searchEnglish(input,version){
+        resultsBox.hidden=false;dictionaryMatches.replaceChildren();dictionaryStatus.textContent='Looking up words…';
+        try{
+          const rows=await loadDictionary();if(version!==searchVersion)return;
+          const q=normalizeEnglish(input);if(!q){dictionaryStatus.textContent='Enter an English word.';return;}
+          const ranked=[];
+          for(const row of rows){
+            let score=0;
+            for(const d of row[2]){
+              const n=normalizeEnglish(d);
+              if(n===q)score=Math.max(score,100);
+              else if(n==='to '+q || n==='a '+q || n==='an '+q)score=Math.max(score,95);
+              else if((' '+n+' ').includes(' '+q+' '))score=Math.max(score,65);
+            }
+            if(score)ranked.push({row,score});
+          }
+          ranked.sort((a,b)=>b.score-a.score||Array.from(a.row[0]).length-Array.from(b.row[0]).length||a.row[0].localeCompare(b.row[0],'zh-Hant'));
+          const seen=new Set();const matches=ranked.filter(({row})=>{const key=row[0]+'|'+row[1];if(seen.has(key))return false;seen.add(key);return true;}).slice(0,12);
+          dictionaryStatus.textContent=matches.length?`Choose a word to learn its strokes · Showing ${matches.length} matches`:'No matches. Try a simpler English word or its singular form.';
+          for(const {row} of matches){
+            const b=document.createElement('button');b.type='button';b.className='word-result';
+            const content=document.createElement('span');const title=document.createElement('strong');title.textContent=row[0];
+            const readingLabel=document.createElement('small');readingLabel.className='reading';
+            readingLabel.textContent=row[1].split(/\s+/).map(toZhuyin).filter(Boolean).join(' ')||row[1];
+            const desc=document.createElement('small');desc.textContent=row[2].slice(0,4).join(' · ');
+            content.append(title,readingLabel,desc);const arrow=document.createElement('span');arrow.textContent='→';b.append(content,arrow);
+            b.addEventListener('click',()=>{searchInput.value=row[0];searchButton.click();});dictionaryMatches.append(b);
+          }
+        }catch(e){if(version===searchVersion)dictionaryStatus.textContent='Could not load the dictionary. Please use the local web server or try again.';}
+      }
+
       // Search button click handler
       searchButton.addEventListener("click", async () => {
         const input = searchInput.value.trim();
+        const version=++searchVersion;
+        resultsBox.hidden=true;dictionaryMatches.replaceChildren();
+        if(input && /[a-z]/i.test(input) && !/\p{Script=Han}/u.test(input)){
+          errorMessage.textContent='';await searchEnglish(input,version);return;
+        }
+
         if (!input) {
           errorMessage.textContent = "Please enter Chinese characters.";
           return;
@@ -434,6 +449,7 @@
         await showCurrentCharacter();
       });
 
+      document.querySelectorAll('.example').forEach(b=>b.addEventListener('click',()=>{searchInput.value=b.dataset.word;searchButton.click();}));
       // Enter key handler
       searchInput.addEventListener("keypress", async (e) => {
         if (e.key === "Enter") {
@@ -460,7 +476,7 @@
       // Keyboard arrow key navigation
       document.addEventListener("keydown", (e) => {
         // Don't handle arrow keys if user is typing in the search input
-        if (document.activeElement === searchInput) {
+        if (document.activeElement.matches("input, select, textarea, button")) {
           return;
         }
         
