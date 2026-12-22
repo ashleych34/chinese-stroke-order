@@ -17,7 +17,24 @@
     .nav-button:hover:not(:disabled) { background: #1548cc; }
     .nav-button:disabled { background: #ccc; cursor: not-allowed; }
     .char-indicator { font-size: 14px; color: #666; min-width: 100px; text-align: center; }
+  
+    .search-container { flex-wrap: wrap; }
+    #searchInput { min-width: 0; width: min(300px, 85vw); }
+    .study-row { display: flex; align-items: center; width: min(100%, 540px); border: 1px solid #ddd; }
+    .study-row #target { border: 0; width: min(420px, 78vw) !important; height: auto !important; aspect-ratio: 1; flex: 1; min-width: 0; }
+    #zhuyinPanel { width: 18%; flex-shrink: 0; display: flex; justify-content: center; align-items: center; }
+    #zhuyinPanel[hidden] { display: none; }
+    #zhuyinStack { position: relative; display: flex; flex-direction: column; align-items: center; font-family: "Bopomofo", "PingFang TC", "Microsoft JhengHei", sans-serif; font-size: clamp(22px, 6vw, 45px); line-height: 1.12; }
+    .zh-tone { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); font-size: .65em; }
+    .zh-neutral { position: absolute; bottom: 100%; font-size: .75em; }
+    .zh-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+    #fontPreview { font-family: 'BpmfZihiKaiStd-Regular', serif; font-size: 100px; line-height: 1.4; }
+    #fontPreview[hidden] { display: none; }
+    @media print { .search-container, .navigation-container, .zh-controls, h2, #errorMessage, #fontPreview { display: none !important; } .study-row { break-inside: avoid; } }
+
   </style>
+<link rel="stylesheet" href="https://oikasu1.github.io/fonts/twfonts.css">
+  <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js"></script>
 </head>
 <body>
   <h2>Stroke Order Playground</h2>
@@ -26,7 +43,15 @@
     <button id="searchButton">Search</button>
   </div>
   <div id="errorMessage" class="error-message"></div>
-  <div id="target"></div>
+  <div class="zh-controls">
+    <label><input type="checkbox" id="showZhuyin" checked> Show Zhuyin</label>
+    <label>Reading <select id="zhuyinReading" aria-label="Choose pronunciation"></select></label>
+    <label>Override <input id="zhuyinOverride" size="10" placeholder="ㄅㄆㄇㄈ" aria-label="Manual Zhuyin"></label>
+    <label><input type="checkbox" id="showFontPreview"> Font preview</label>
+    <button type="button" id="printDiagram">Print</button>
+  </div>
+  <div class="study-row"><div id="target"></div><div id="zhuyinPanel"><div id="zhuyinStack" aria-live="polite"></div></div></div>
+  <div id="fontPreview" hidden></div>
   <div class="navigation-container">
     <button id="prevButton" class="nav-button" aria-label="Previous character">← Previous</button>
     <span id="charIndicator" class="char-indicator" aria-live="polite" aria-atomic="true"></span>
@@ -293,6 +318,64 @@
       let characters = [];
       let currentIndex = 0;
 
+      // Keep SVG strokes independent of the annotation layout.
+      const initials = Object.fromEntries('b p m f d t n l g k h j q x zh ch sh r z c s'.split(' ').map((v,i)=>[v,Array.from('ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ')[i]]));
+      const finals = {a:'ㄚ',o:'ㄛ',e:'ㄜ',ê:'ㄝ',ai:'ㄞ',ei:'ㄟ',ao:'ㄠ',ou:'ㄡ',an:'ㄢ',en:'ㄣ',ang:'ㄤ',eng:'ㄥ',er:'ㄦ',i:'ㄧ',u:'ㄨ',ü:'ㄩ',ia:'ㄧㄚ',io:'ㄧㄛ',ie:'ㄧㄝ',iao:'ㄧㄠ',iu:'ㄧㄡ',iou:'ㄧㄡ',ian:'ㄧㄢ',in:'ㄧㄣ',iang:'ㄧㄤ',ing:'ㄧㄥ',iong:'ㄩㄥ',ua:'ㄨㄚ',uo:'ㄨㄛ',uai:'ㄨㄞ',ui:'ㄨㄟ',uei:'ㄨㄟ',uan:'ㄨㄢ',un:'ㄨㄣ',uen:'ㄨㄣ',uang:'ㄨㄤ',ueng:'ㄨㄥ',ong:'ㄨㄥ',üe:'ㄩㄝ',üan:'ㄩㄢ',ün:'ㄩㄣ',ue:'ㄩㄝ',ng:'ㄫ',n:'ㄣ',m:'ㄇ'};
+      const yMap={yi:'i',ya:'ia',yo:'io',ye:'ie',yao:'iao',you:'iu',yan:'ian',yin:'in',yang:'iang',ying:'ing',yong:'iong',yu:'ü',yue:'üe',yuan:'üan',yun:'ün'};
+      const wMap={wu:'u',wa:'ua',wo:'uo',wai:'uai',wei:'ui',wan:'uan',wen:'un',wang:'uang',weng:'ueng'};
+      function toZhuyin(value) {
+        const m=String(value).toLowerCase().replace(/u:|v/g,'ü').match(/^([a-züê]+)([0-5])?$/);
+        if(!m) return '';
+        let syllable=m[1], tone=Number(m[2]||5), initial='';
+        if(yMap[syllable]) syllable=yMap[syllable];
+        else if(wMap[syllable]) syllable=wMap[syllable];
+        else if(syllable!=='ng' && syllable!=='n' && syllable!=='m') {
+          const key=Object.keys(initials).sort((a,b)=>b.length-a.length).find(k=>syllable.startsWith(k));
+          if(key){ initial=initials[key]; syllable=syllable.slice(key.length); if('jqx'.includes(key) && syllable.startsWith('u')) syllable='ü'+syllable.slice(1); if(['zh','ch','sh','r','z','c','s'].includes(key)&&syllable==='i') syllable=''; }
+        }
+        if(syllable && !finals[syllable]) return '';
+        const body=initial+(finals[syllable]||'');
+        return body ? body+(['˙','','ˊ','ˇ','ˋ','˙'][tone]||'') : '';
+      }
+      const reading=document.getElementById('zhuyinReading');
+      const override=document.getElementById('zhuyinOverride');
+      const stack=document.getElementById('zhuyinStack');
+      const panel=document.getElementById('zhuyinPanel');
+      const preview=document.getElementById('fontPreview');
+      const manual=new Map();
+      const selected=new Map();
+      function paintZhuyin(){
+        panel.hidden=!document.getElementById('showZhuyin').checked;
+        stack.replaceChildren();
+        const value=override.value.trim()||reading.value;
+        if(!/^[ㄅ-ㄩ]{1,3}[ˊˇˋ˙]?$/.test(value)&&!/^˙[ㄅ-ㄩ]{1,3}$/.test(value)){stack.textContent='—';return;}
+        const tone=value.match(/[ˊˇˋ˙]/)?.[0];
+        for(const char of value.replace(/[ˊˇˋ˙]/g,'')){const span=document.createElement('span');span.textContent=char;stack.append(span);}
+        if(tone){const span=document.createElement('span');span.className=tone==='˙'?'zh-neutral':'zh-tone';span.textContent=tone;stack.append(span);}
+      }
+      function setReading(char){
+        reading.replaceChildren();
+        const p=window.pinyinPro?.pinyin;
+        let options=[];
+        if(p){
+          const all=p(char,{multiple:true,type:'array',toneType:'num'});
+          const context=p(characters.join(''),{type:'array',toneType:'num'});
+          options=[...new Set([context[currentIndex],...all].map(toZhuyin).filter(Boolean))];
+        }
+        if(!options.length) options=[''];
+        for(const value of options){const opt=document.createElement('option');opt.value=value;opt.textContent=value||'Unavailable — enter manually';reading.append(opt);}
+        if(selected.has(currentIndex)&&options.includes(selected.get(currentIndex))) reading.value=selected.get(currentIndex);
+        override.value=manual.get(currentIndex)||'';
+        preview.textContent=char;
+        paintZhuyin();
+      }
+      reading.addEventListener('change',()=>{selected.set(currentIndex,reading.value);manual.delete(currentIndex);override.value='';paintZhuyin();});
+      override.addEventListener('input',()=>{manual.set(currentIndex,override.value);paintZhuyin();});
+      document.getElementById('showZhuyin').addEventListener('change',paintZhuyin);
+      document.getElementById('showFontPreview').addEventListener('change',e=>{preview.hidden=!e.target.checked;});
+      document.getElementById('printDiagram').addEventListener('click',()=>window.print());
+
+
       function updateNavigation() {
         if (characters.length === 0) {
           prevButton.disabled = true;
@@ -325,6 +408,7 @@
 
       async function showCurrentCharacter() {
         if (characters.length > 0 && currentIndex >= 0 && currentIndex < characters.length) {
+          setReading(characters[currentIndex]);
           await displayCharacter(characters[currentIndex]);
           updateNavigation();
         }
@@ -343,7 +427,9 @@
           return;
         }
         
-        characters = Array.from(input);
+        manual.clear(); selected.clear();
+        characters = Array.from(input).filter(c=>/\p{Script=Han}/u.test(c));
+        if(!characters.length){errorMessage.textContent="Please enter Chinese characters.";return;}
         currentIndex = 0;
         await showCurrentCharacter();
       });
